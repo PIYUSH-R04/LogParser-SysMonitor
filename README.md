@@ -58,7 +58,7 @@
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/SystemMonitor.git
+git clone https://github.com/PIYUSH-R04/LogParser-SysMonitor.git
 cd SystemMonitor
 ```
 
