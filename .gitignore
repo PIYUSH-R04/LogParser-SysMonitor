@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+*.log
+*.parsed.txt
+*.db
+*.csv
+*.html
+.env
+storage/uploaded/*
+storage/parsed/*
+storage/keywords/*

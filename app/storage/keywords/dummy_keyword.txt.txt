@@ -1,0 +1,17 @@
+unauthorized access
+failed login
+suspicious process
+malicious activity
+connection from unknown IP
+root access attempt
+reverse shell detected
+sql injection attempt
+user escalation
+brute force
+wget http
+curl http
+nc -lvp
+bash -i
+python -c
+powershell.exe
+suspicious binary execution

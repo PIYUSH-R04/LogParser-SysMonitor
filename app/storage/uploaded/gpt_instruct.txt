@@ -1,0 +1,760 @@
+to add new task card
+steps:
+1. goto to types/task.ts
+here create a new task (copy from PageToHtml task):
+inside enum TaskType: FILL_INPUT = "FILL_INPUT",
+
+2. Now, we need to define the task.
+goto lib/workflow/task/FillInput.tsx
+can copy from previous task with changes as follows:
+- change export const FillInputTask
+- change type: TaskType.FILL_INPUT
+- label: "Fill Input"
+- icon: Edit3Icon  also, get rid of LucideProps. just leave props inside icon:
+- change icon color to stroke-orange-400
+- change credits number
+/////
+now the imp part: we need to change/configure the inputs and outputs
+for inputs:
+- keep the Browswer_Instance as it is
+- add new "Selector"name input with TaskParamType.STRING and required true
+- add another input field for "Value"name, ParamType.STRING and required true
+for outputs:
+- remove "Html" output.
+- add "Web Page" BROWSER_INSTANCE (updated webpage).
+
+3. Now add this task to the registry
+goto lib/workflow/task/registry.tsx
+- inside TaskRegistry, add FILL_INPUT: FillInputTask
+
+4. Now goto app/workflow/_components/TaskMenu.tsx
+- since this is not a "Data extraction" task, we need to create a new Accordion.
+- copy from <AccordionItem></...>
+- paste above "Data Extraction"
+- rename to "User Interaction"
+- change AccordionItem value="interactions">
+- Then inside the AccordionContent, add <TaskMenuBtn>
+i.e. <TaskMenuBtn taskType={TaskType.FILL_INPUT} /> then import.
+- since the card is not auto expanding,
+- add "interactions" inside defaultValue={["",""]} of the <Accordion> element above AccordionItem element.
+
+5. now the most important part, need to define the fill_input "executor"
+- goto: lib/workflow/executor/FillInputExecutor.ts (initially copy the content of PageToHtmlExecutor.ts
+- now, rename the function name to FillInputExecutor
+- change <typeof FillInputTask> imported from lib/workflow/task/FillInput
+- now, we need to define the executor behaviour inside the try{} statement
+- extra (note types/executor.ts)
+- This the code:
+/////////////
+import { waitFor } from "@/lib/helper/waitFor";
+import { FillInputTask } from "@/lib/workflow/task/FillInput";
+import { ExecutionEnvironment } from "@/types/executor";
+
+export async function FillInputExecutor(
+  environment: ExecutionEnvironment<typeof FillInputTask>
+): Promise<boolean> {
+  try {
+    const selector = environment.getInput("Selector");
+    if (!selector) {
+      environment.log.error("input->selector not defined");
+    }
+    const value = environment.getInput("Value");
+    if (!value) {
+      environment.log.error("input->value not defined");
+    }
+
+    await environment.getPage()!.type(selector, value);
+    return true;
+  } catch (error: any) {
+    environment.log.error(error.message);
+    return false;
+  }
+}
+
+////////
+
+6. Now, add this fillInputExecutor to the executor Registry
+- goto: lib/workflow/executor/registry.ts
+- inside ExecutorRegistry add: FILL_INPUT: FillInputExecutor, (import from relevance)
+
+
+
+
+so, u need to create a task. what it does is, takes inputs: "Web page" which is the browser instance, "HTML" which is the current html content, a single string value which is used to search the html content to find the match, and (optional) "next" selector button to included pagination for multiple pages, and optional (time limit) input which takes number to define how long the script/card should run.
+
+I understand task may need you to update a lot of files i have provided you, so u need to carefully update accordingly. and the script i am going to provide you does and lot of things and prints a lot of things and is written in JS (convert to ts). what you need to understand is, for inputs, the broswer instance of Web page is provided from the another node as input (so no need to keep in the script). similarly, the script also outputs the json and csv format, only output the csv format in the db and no need to implement the file making thing, we will create another task for that later on.
+
+
+//////////////////
+
+for future instruction:
+
+this is the implementation of Fill Input task:
+flow:
+to add new task card
+steps:
+1. goto to types/task.ts
+here create a new task (copy from PageToHtml task):
+inside enum TaskType: FILL_INPUT = "FILL_INPUT",
+
+2. Now, we need to define the task.
+goto lib/workflow/task/FillInput.tsx
+can copy from previous task with changes as follows:
+- change export const FillInputTask
+- change type: TaskType.FILL_INPUT
+- label: "Fill Input"
+- icon: Edit3Icon  also, get rid of LucideProps. just leave props inside icon:
+- change icon color to stroke-orange-400
+- change credits number
+/////
+now the imp part: we need to change/configure the inputs and outputs
+for inputs:
+- keep the Browswer_Instance as it is
+- add new "Selector"name input with TaskParamType.STRING and required true
+- add another input field for "Value"name, ParamType.STRING and required true
+for outputs:
+- remove "Html" output.
+- add "Web Page" BROWSER_INSTANCE (updated webpage).
+
+3. Now add this task to the registry
+goto lib/workflow/task/registry.tsx
+- inside TaskRegistry, add FILL_INPUT: FillInputTask
+
+4. Now goto app/workflow/_components/TaskMenu.tsx
+- since this is not a "Data extraction" task, we need to create a new Accordion.
+- copy from <AccordionItem></...>
+- paste above "Data Extraction"
+- rename to "User Interaction"
+- change AccordionItem value="interactions">
+- Then inside the AccordionContent, add <TaskMenuBtn>
+i.e. <TaskMenuBtn taskType={TaskType.FILL_INPUT} /> then import.
+- since the card is not auto expanding,
+- add "interactions" inside defaultValue={["",""]} of the <Accordion> element above AccordionItem element.
+
+5. now the most important part, need to define the fill_input "executor"
+- goto: lib/workflow/executor/FillInputExecutor.ts (initially copy the content of PageToHtmlExecutor.ts
+- now, rename the function name to FillInputExecutor
+- change <typeof FillInputTask> imported from lib/workflow/task/FillInput
+- now, we need to define the executor behaviour inside the try{} statement
+- extra (note types/executor.ts)
+- This the code:
+/////////////
+import { waitFor } from "@/lib/helper/waitFor";
+import { FillInputTask } from "@/lib/workflow/task/FillInput";
+import { ExecutionEnvironment } from "@/types/executor";
+
+export async function FillInputExecutor(
+  environment: ExecutionEnvironment<typeof FillInputTask>
+): Promise<boolean> {
+  try {
+    const selector = environment.getInput("Selector");
+    if (!selector) {
+      environment.log.error("input->selector not defined");
+    }
+    const value = environment.getInput("Value");
+    if (!value) {
+      environment.log.error("input->value not defined");
+    }
+
+    await environment.getPage()!.type(selector, value);
+    return true;
+  } catch (error: any) {
+    environment.log.error(error.message);
+    return false;
+  }
+}
+
+////////
+
+6. Now, add this fillInputExecutor to the executor Registry
+- goto: lib/workflow/executor/registry.ts
+- inside ExecutorRegistry add: FILL_INPUT: FillInputExecutor, (import from relevance)
+
+Codes:
+1. types/task.ts:
+export enum TaskType {
+    LAUNCH_BROWSER = "LAUNCH_BROWSER",
+    PAGE_TO_HTML = "PAGE_TO_HTML",
+    EXTRACT_TEXT_FROM_ELEMENT = "EXTRACT_TEXT_FROM_ELEMENT",
+    FILL_INPUT = "FILL_INPUT",
+    EXTRACT_MATCHING_TEXT = "EXTRACT_MATCHING_TEXT",
+    DOWNLOAD_FILE = "DOWNLOAD_FILE",
+    EXTRACT_MATCHING_FROM_XHR = "EXTRACT_MATCHING_FROM_XHR",
+    CLICK_ELEMENT = "CLICK_ELEMENT",
+}
+// Note: to add new task types, add a new entry in the TaskType enum and create a new task in the workflow/task directory inside the lib folder.
+// inside the new task component, update necessary things like the task type, task param type, label, icon, inputs, outputs, etc.
+// after this, add the new task component to the TaskRegistry in the workflow/task/registry.tsx file
+// Also note that you need to update NodeParamField.tsx to handle the new task param type if it is not already handled.
+// Also note that you need to update NodeComponent.tsx to handle the new task type if it is not already handled. 
+
+export enum TaskParamType {
+    STRING = "STRING",
+    BROWSER_INSTANCE = "BROWSER_INSTANCE",
+    MULTI_STRING = "MULTI_STRING",
+    // NUMBER = "NUMBER",
+    // BOOLEAN = "BOOLEAN",
+    // ARRAY = "ARRAY",
+    // OBJECT = "OBJECT",
+}
+
+export interface TaskParam {
+    name: string;
+    type: TaskParamType;
+    helperText?: string;
+    required?: boolean;
+    hideHandle?: boolean;
+    [key: string]: any;
+}
+
+2. lib/workflow/task/FillInput.tsx:
+import { TaskParamType, TaskType } from "@/types/task";
+import { WorkflowTask } from "@/types/workflow";
+import {CodeIcon, LucideProps} from "lucide-react"; 
+
+export const FillInputTask = {
+    type: TaskType.FILL_INPUT,
+    label: "Fill Input",
+    icon: (props: LucideProps) => (
+        <CodeIcon className="stroke-orange-400" {...props} />  
+    ),
+    isEntryPoint: false,
+    credits: 1,
+    inputs: [
+        {
+            name: "Web page",
+            type: TaskParamType.BROWSER_INSTANCE,
+            required: true,
+        },
+        {
+            name: "Selector",
+            type: TaskParamType.STRING,
+            required: true,
+        },
+        {
+            name: "Value",
+            type: TaskParamType.STRING,
+            required: true,
+        },
+    ] as const,
+    outputs: [
+        {
+            name: "Web Page",
+            type: TaskParamType.BROWSER_INSTANCE,
+    
+        },
+    ] as const,
+
+} satisfies WorkflowTask;
+
+3. lib/workflow/executor/FillInputExecutor.ts:
+import { ExecutionEnvironment } from "@/types/executor";
+import { FillInputTask } from "../task/FillInput";
+
+export async function FillInputExecutor(
+    environment: ExecutionEnvironment<typeof FillInputTask>
+  ): Promise<boolean> {
+    try {
+      const selector = environment.getInput("Selector");
+      if (!selector) {
+        environment.log.error("input->selector not defined");
+      }
+      const value = environment.getInput("Value");
+      if (!value) {
+        environment.log.error("input->value not defined");
+      }
+  
+      await environment.getPage()!.type(selector, value);
+      return true;
+    } catch (error: any) {
+      environment.log.error(error.message);
+      return false;
+    }
+  }
+
+4. lib/workflow/task/registry.tsx:
+import { TaskType } from "@/types/task";
+
+import { LaunchBrowserTask } from "./LaunchBrowser";
+import { PageToHtmlTask } from "./PageToHtml";
+import { WorkflowTask } from "@/types/workflow";
+import { ExtractTextFromElementTask } from "./ExtractTextFromElement";
+import { FillInputTask } from "./FillInput";
+import { ExtractMatchingTextTask } from "./ExtractMatchingText";
+import { DownloadFileTask } from "./DownloadFile";
+import { ExtractMatchingFromXHRTask } from "./ExtractMatchingFromXHR";
+import { ClickElementTask } from "./ClickElement";
+
+type Registry = {
+    [K in TaskType]: WorkflowTask & {type: K};
+};
+
+export const TaskRegistry: Registry = {
+    LAUNCH_BROWSER: LaunchBrowserTask,
+    PAGE_TO_HTML: PageToHtmlTask,
+    EXTRACT_TEXT_FROM_ELEMENT: ExtractTextFromElementTask,
+    FILL_INPUT: FillInputTask,
+    EXTRACT_MATCHING_TEXT: ExtractMatchingTextTask,
+    DOWNLOAD_FILE: DownloadFileTask,
+    EXTRACT_MATCHING_FROM_XHR: ExtractMatchingFromXHRTask,
+    CLICK_ELEMENT: ClickElementTask,
+};
+
+5. lib/workflow/executor/registry.tsx:
+import { TaskType } from "@/types/task";
+import { LaunchBrowserExecutor } from "./LaunchBrowserExecutor";
+import { PageToHtmlExecutor } from "./PageToHtmlExecutor";
+import { WorkflowTask } from "@/types/workflow";
+import { ExecutionEnvironment } from "@/types/executor";
+import { ExtractTextFromElementExecutor } from "./ExtractTextFromElementExecutor";
+import { FillInputExecutor } from "./FillInputExecutor";
+import { ExtractMatchingTextExecutor } from "./ExtractMatchingTextExecutor";
+import { DownloadFileExecutor } from "./DownloadFileExecutor";
+import { ExtractMatchingFromXHRExecutor } from "./ExtractMatchingFromXHRExecutor";
+import { ClickElementExecutor } from "./ClickElementExecutor";
+
+type ExecutorFn<T extends WorkflowTask> = (
+    environment: ExecutionEnvironment<T>
+) => Promise<boolean>;
+
+type RegistryType = {
+    [K in TaskType]: ExecutorFn<WorkflowTask & { type: K }>;
+};
+
+export const ExecutorRegistry: RegistryType = {
+    LAUNCH_BROWSER: LaunchBrowserExecutor,
+    PAGE_TO_HTML: PageToHtmlExecutor,
+    EXTRACT_TEXT_FROM_ELEMENT: ExtractTextFromElementExecutor,
+    FILL_INPUT: FillInputExecutor,
+    EXTRACT_MATCHING_TEXT: ExtractMatchingTextExecutor,
+    DOWNLOAD_FILE: DownloadFileExecutor,
+    EXTRACT_MATCHING_FROM_XHR: ExtractMatchingFromXHRExecutor,
+    CLICK_ELEMENT: ClickElementExecutor,
+    
+};
+
+6. app/workflow/_components/TaskMenu.tsx:
+"use client";
+
+import React from 'react'
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+  } from "@/components/ui/accordion";
+  import { Button } from "@/components/ui/button";
+  import { Badge } from "@/components/ui/badge";
+  import { CoinsIcon } from "lucide-react";
+import { TaskType } from '@/types/task';
+import { TaskRegistry } from '@/lib/workflow/task/registry';
+
+export default function TaskMenu() {
+  return (
+    <aside className="w-[340px] min-w-[340px] max-w-[340px] border-r-2 broder-separate h-full p-2 px-4 overflow-auto">
+        <Accordion type="multiple" className="w-full" defaultValue={["extraction", "interactions"]}>
+
+          <AccordionItem value="interactions">
+            <AccordionTrigger className="font-bold">
+            User Interactions
+            </AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-1">
+              <TaskMenuBtn taskType={TaskType.FILL_INPUT} />
+              <TaskMenuBtn taskType={TaskType.CLICK_ELEMENT} />
+            </AccordionContent>
+          </AccordionItem>
+
+            <AccordionItem value="extraction">
+            <AccordionTrigger className="font-bold">
+            Data Interactions
+          </AccordionTrigger>
+          <AccordionContent className="flex flex-col gap-1">
+            <TaskMenuBtn taskType={TaskType.PAGE_TO_HTML} />
+            <TaskMenuBtn taskType={TaskType.EXTRACT_TEXT_FROM_ELEMENT} />
+            <TaskMenuBtn taskType={TaskType.EXTRACT_MATCHING_TEXT} />
+            <TaskMenuBtn taskType={TaskType.EXTRACT_MATCHING_FROM_XHR} />
+          </AccordionContent>
+            </AccordionItem>
+
+          <AccordionItem value="interactions">
+            <AccordionTrigger className="font-bold">
+            Utilities
+            </AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-1">
+            <TaskMenuBtn taskType={TaskType.DOWNLOAD_FILE} />
+            </AccordionContent>
+          </AccordionItem>
+
+        </Accordion>
+    </aside>
+  )
+}
+
+function TaskMenuBtn({taskType}: {taskType: TaskType}) {
+    const task = TaskRegistry[taskType];
+    const onDragStart = (event: React.DragEvent, type: TaskType) => {
+    event.dataTransfer.setData("application/reactflow", type);
+    event.dataTransfer.effectAllowed = "move";
+    };
+    return (
+      <Button
+        variant={"secondary"}
+        className="flex justify-between items-center gap-2 border w-full"
+        draggable
+        onDragStart={(event) => onDragStart(event, taskType)}
+      >
+        <div className="flex gap-2">
+          <task.icon size={20} />
+          {task.label}
+        </div>
+        {/* <Badge className="gap-2 flex items-center" variant={"outline"}>
+          <CoinsIcon size={16} />
+          {task.credits}
+        </Badge> */}
+      </Button>
+    );
+}
+
+
+
+//////////////
+other relevant files:
+7\. types/appNode.ts:
+import {Node} from '@xyflow/react';
+import { TaskParam, TaskType } from './task';
+
+export interface AppNodeData {
+type: TaskType;
+inputs: Record\<string, string>;
+\[key: string]: any;
+}
+
+export interface AppNode extends Node {
+data: AppNodeData;
+}
+
+export interface ParamProps {
+param: TaskParam;
+value: string | string\[];
+updateNodeParamValue: (newValue: string | string\[]) => void;
+disabled?: boolean;
+}
+
+export type AppNodeMissingInputs = {
+nodeId: string;
+inputs: string\[];
+}
+
+8. types/executor.ts:
+   import { Browser, Page } from "puppeteer";
+   import { WorkflowTask } from "./workflow";
+   import { LogCollector } from "./log";
+
+export type Environment = {
+browser?: Browser;
+page?: Page;
+// phases with nodeId/taskId as key
+phases: Record<
+string, // key: phaseId
+{
+inputs: Record\<string, string>;
+outputs: Record\<string, string>;
+}
+\>;
+};
+
+export type ExecutionEnvironment<T extends WorkflowTask> = {
+
+```
+getInput(name: T["inputs"][number]["name"]): string;
+setOutput(name: T["outputs"][number]["name"], value: string): void;
+getBrowser(): Browser | undefined;
+setBrowser(browser: Browser): void;
+
+getPage(): Page | undefined;
+setPage(page: Page): void;
+
+log: LogCollector;
+```
+
+};
+
+9. types/log.ts:
+   export const LogLevels = \["info", "error"] as const;
+   export type LogLevel = (typeof LogLevels)\[number];
+
+export type LogFunction = (message: string) => void;
+
+export type Log = {message: string; level: LogLevel; timestamp: Date};
+
+export type LogCollector = {
+getAll(): Log\[];
+} & {
+\[K in LogLevel]: LogFunction;
+}
+
+10. types/workflow\.ts:
+    import { LucideProps } from "lucide-react";
+    import { TaskParam, TaskType } from "./task";
+    import { AppNode } from "./appNode";
+
+export enum WorkflowStatus {
+DRAFT = "DRAFT",
+PUBLISHED = "PUBLISHED",
+}
+
+export type WorkflowTask = {
+label: string;
+icon: React.FC<LucideProps>;
+type: TaskType;
+isEntryPoint?: boolean;
+inputs: TaskParam\[];
+outputs: TaskParam\[];
+credits: number;
+};
+
+export type WorkflowExecutionPlanPhase = {
+phase: number;
+nodes: AppNode\[];
+};
+
+export type WorkflowExecutionPlan = WorkflowExecutionPlanPhase\[];
+
+export enum WorkflowExecutionStatus {
+PENDING = "PENDING",
+RUNNING = "RUNNING",
+COMPLETED = "COMPLETED",
+FAILED = "FAILED",
+}
+
+export enum WorkflowExecutionTrigger {
+MANUAL = "MANUAL",
+CRON = "CRON",
+}
+
+export enum ExecutionPhaseStatus {
+CREATED = "CREATED",
+PENDING = "PENDING",
+RUNNING = "RUNNING",
+COMPLETED = "COMPLETED",
+FAILED = "FAILED",
+}
+
+11. prisma/schema.prisma:
+    // This is your Prisma schema file,
+    // learn more about it in the docs: [https://pris.ly/d/prisma-schema](https://pris.ly/d/prisma-schema)
+
+generator client {
+provider = "prisma-client-js"
+output   = "../lib/generated/prisma"
+}
+
+datasource db {
+provider = "sqlite"
+url      = env("DATABASE\_URL")
+}
+
+model Workflow {
+id        String   @id @default(cuid())
+userId   String
+name      String
+description String?
+definition String
+executionPlan String?
+creditsCost Int @default(0)
+
+cron String?
+
+status   String // DRAFT | PUBLISHED
+
+lastRunAt DateTime?
+lastRunId String?
+lastRunStatus String?
+nextRunAt DateTime?
+
+createdAt DateTime @default(now())
+updatedAt DateTime @updatedAt
+
+executions WorkflowExecution\[]
+
+// User cannot have two workflows with the same name
+@@unique(\[name, userId])
+/\*
+Note: steps:
+npm install --save-dev prisma
+npm i @prisma/client
+npx prisma init --datasource-provider sqlite
+npx prisma migrate dev
+proivde name: init db
+npx prisma studio
+\*/
+}
+
+model WorkflowExecution{
+id                String @id @default(cuid())
+workflowId        String
+userId            String
+trigger           String
+status            String
+createdAt         DateTime @default(now())
+startedAt         DateTime?
+completedAt       DateTime?
+definition       String @default("{}")
+
+creditsConsumed   Int? @default(0)
+
+phases            ExecutionPhase\[]
+workflow          Workflow @relation(fields: \[workflowId], references: \[id], onDelete: Cascade)
+
+}
+
+model ExecutionPhase{
+id                  String @id @default(cuid())
+userId              String
+status              String
+number              Int
+node                String
+name                String
+startedAt           DateTime?
+completedAt         DateTime?
+inputs              String?
+outputs             String?
+creditsConsumed         Int?
+workflowExecutionId String
+
+execution           WorkflowExecution @relation(fields: \[workflowExecutionId], references: \[id], onDelete: Cascade)
+
+logs              ExecutionLog\[]
+}
+
+model ExecutionLog {
+id                String @id @default(cuid())
+loglevel         String
+message          String
+timestamp         DateTime @default(now())
+
+executionPhaseId String
+executionPhase  ExecutionPhase @relation(fields: \[executionPhaseId], references: \[id], onDelete: Cascade)
+}
+
+model UserBalance {
+userId            String @id
+credits           Int @default(0)
+}
+
+12. middleware.ts:
+    import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
+
+const isPublicRoute = createRouteMatcher(\[
+'/',
+'/sign-in(.*)',
+'/sign-up(.*)',
+'/api/workflows/(.*)*',
+])
+
+export default clerkMiddleware(async (auth, request) => {
+if (!isPublicRoute(request)) {
+auth().protect();
+}
+})
+
+export const config = {
+matcher: \[
+// Skip Next.js internals and all static files, unless found in search params
+'/((?!\_next|\[^?]*\\.(?\:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
+// Always run for API routes
+'/(api|trpc)(.\*)',
+],
+};
+
+13. package.json:
+    {
+    "name": "scrapper-builder",
+    "version": "0.1.0",
+    "private": true,
+    "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+    },
+    "dependencies": {
+    "@clerk/nextjs": "^5.3.2",
+    "@hookform/resolvers": "^3.10.0",
+    "@prisma/client": "^6.6.0",
+    "@radix-ui/react-accordion": "^1.2.2",
+    "@radix-ui/react-alert-dialog": "^1.1.5",
+    "@radix-ui/react-aspect-ratio": "^1.1.1",
+    "@radix-ui/react-avatar": "^1.1.2",
+    "@radix-ui/react-checkbox": "^1.1.3",
+    "@radix-ui/react-collapsible": "^1.1.2",
+    "@radix-ui/react-context-menu": "^2.2.5",
+    "@radix-ui/react-dialog": "^1.1.5",
+    "@radix-ui/react-dropdown-menu": "^2.1.5",
+    "@radix-ui/react-hover-card": "^1.1.5",
+    "@radix-ui/react-label": "^2.1.1",
+    "@radix-ui/react-menubar": "^1.1.5",
+    "@radix-ui/react-navigation-menu": "^1.2.4",
+    "@radix-ui/react-popover": "^1.1.5",
+    "@radix-ui/react-progress": "^1.1.1",
+    "@radix-ui/react-radio-group": "^1.2.2",
+    "@radix-ui/react-scroll-area": "^1.2.2",
+    "@radix-ui/react-select": "^2.1.5",
+    "@radix-ui/react-separator": "^1.1.1",
+    "@radix-ui/react-slider": "^1.2.2",
+    "@radix-ui/react-slot": "^1.1.1",
+    "@radix-ui/react-switch": "^1.1.2",
+    "@radix-ui/react-tabs": "^1.1.2",
+    "@radix-ui/react-toast": "^1.2.5",
+    "@radix-ui/react-toggle": "^1.1.1",
+    "@radix-ui/react-toggle-group": "^1.1.1",
+    "@radix-ui/react-tooltip": "^1.1.7",
+    "@tanstack/react-query": "^5.72.2",
+    "@xyflow/react": "^12.5.5",
+    "cheerio": "^1.0.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.0.0",
+    "cron-parser": "^4.9.0",
+    "cronstrue": "^2.59.0",
+    "date-fns": "^3.6.0",
+    "date-fns-tz": "^3.2.0",
+    "embla-carousel-react": "^8.5.2",
+    "framer-motion": "^12.6.3",
+    "input-otp": "^1.4.2",
+    "lodash.debounce": "^4.0.8",
+    "lucide-react": "^0.474.0",
+    "next": "14.2.5",
+    "next-themes": "^0.4.4",
+    "nextjs-toploader": "^3.8.16",
+    "puppeteer": "^24.7.0",
+    "react": "^18",
+    "react-countup": "^6.5.3",
+    "react-day-picker": "^8.10.1",
+    "react-dom": "^18",
+    "react-hook-form": "^7.54.2",
+    "react-resizable-panels": "^2.1.7",
+    "recharts": "^2.15.0",
+    "sonner": "^1.7.2",
+    "string-similarity": "^4.0.4",
+    "tailwind-merge": "^2.6.0",
+    "tailwindcss-animate": "^1.0.7",
+    "vaul": "^1.1.2",
+    "zod": "^3.24.1"
+    },
+    "devDependencies": {
+    "@tanstack/react-query-devtools": "^5.72.2",
+    "@types/lodash.debounce": "^4.0.9",
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "@types/string-similarity": "^4.0.2",
+    "eslint": "^8",
+    "eslint-config-next": "14.2.5",
+    "postcss": "^8",
+    "prisma": "^6.6.0",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5"
+    }
+    }
+

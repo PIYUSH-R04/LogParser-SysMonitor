@@ -1,0 +1,38 @@
+body {
+  font-family: Arial, sans-serif;
+  padding: 30px;
+  background-color: #f2f2f2;
+}
+
+h1, h2 {
+  color: #333;
+}
+
+.container {
+  margin-top: 20px;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+  margin-right: 10px;
+}
+
+input[type="file"] {
+  font-size: 14px;
+}
+
+pre.log-viewer {
+  background-color: #fff;
+  padding: 20px;
+  border: 1px solid #ccc;
+  white-space: pre-wrap;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.highlight {
+  background-color: #ffcccc;
+  color: #900;
+  font-weight: bold;
+}
